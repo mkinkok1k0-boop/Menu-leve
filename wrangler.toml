@@ -1,0 +1,5 @@
+# Cloudflare Pages project configuration (static assets only).
+# `wrangler pages deploy` reads pages_build_output_dir when no directory is passed.
+name = "menu-leve"
+pages_build_output_dir = "web-dist"
+compatibility_date = "2026-10-01"

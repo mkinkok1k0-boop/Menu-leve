@@ -2,29 +2,35 @@
 
 Menu Leve is a bilingual menu-making application, not a restaurant ordering or food-payment service. Restaurant owners can edit English and Portuguese menu text, add dish photos, configure MZN/USD display, preview, save private projects when Supabase is configured, and export standalone HTML, print/PDF, or catalogue JSON. The included café and all menu items/prices are fictional.
 
-**Launch status:** the front end, sample editor, PostgreSQL schema, row-level security, and server-side entitlement logic are implemented. No Supabase project, OAuth credentials, production email delivery, hosting, domain, merchant account, or payment integration has been configured. Cloud account flows require the setup below; payment buttons are deliberately disabled. Nothing is published or for sale.
+**Launch status:** the front end, sample editor, PostgreSQL schema, row-level security, and server-side entitlement logic are implemented. Cloudflare Pages (free static hosting) is selected and the deployment configuration is in place, but **nothing has been deployed or published**: no Supabase project, OAuth credentials, production email delivery, domain, merchant account, or payment integration has been configured. Cloud account flows require the setup below; payment buttons are deliberately disabled. Nothing is for sale. See `DEPLOYMENT.md` for the verified hosting decision and the exact publish steps.
 
 ## Run and test locally
 
-Use Node.js 22.12 or newer and npm. Linux Mint can run the app without global packages:
+Use Node.js 22.12 or newer and npm. The project is developed on Windows (PowerShell) and
+also runs on Linux without global packages:
 
-```bash
-cd ~/first-income-project
+```powershell
+cd "C:\Users\Administrator\Documents\Projects\first-income-project"
 npm ci
-cp .env.example .env.local
+copy .env.example .env.local   # optional: leave Supabase values blank for local demo mode
 npm run dev
 ```
 
 Open the local URL printed by Vite. Leave the Supabase values blank to try the local sample editor; it does not save projects online, but bilingual editing, photo compression, JSON import/export, standalone HTML export, and print/PDF preview work locally. Stop Vite with `Ctrl+C`.
 
-```bash
+```powershell
 npm test                 # menu-domain unit tests + PostgreSQL-emulation/RLS tests
 npm run build            # creates web-dist/; does not overwrite release ZIPs
-npm run test:browser     # local Chrome functional/mobile/console checks and screenshots
+npm run preflight        # deployment gate: asset links, secrets, host limits
+npm run test:browser     # headless Chrome functional/mobile/console checks
 npm run test:all
 ```
 
-The database tests use PGlite to execute the actual migration and exercise policies/functions. They are not a deployment to Supabase and do not test a real OAuth/email/provider transaction. Browser tests run headless Chrome and refresh the genuine screenshots in `previews/`.
+The browser runner detects Chrome automatically on Windows, macOS, and Linux; set
+`CHROME_BIN` to override the detected executable. The database tests use PGlite to execute
+the actual migration and exercise policies/functions. They are not a deployment to Supabase
+and do not test a real OAuth/email/provider transaction. Browser tests run headless Chrome
+and refresh the genuine screenshots in `previews/`.
 
 To check the built deployment rather than Vite's development server, run `npm run preview -- --port 4173` after building, then in a second terminal run `MENU_LEVE_TEST_URL=http://127.0.0.1:4173 npm run test:browser`. The test runner uses its own local headless Chrome and also checks the built example-menu page.
 
@@ -86,7 +92,7 @@ Vodacom's official M-Pesa pages list business collections, disbursements, paymen
 
 ## Deployment, costs and backups
 
-`npm run build` creates the static website in `web-dist/`; deploy that directory to a static host only after configuration and review. No hosting provider/domain is selected and nothing has been published. The app's browser bundle is static and lightweight; the Supabase project is the ongoing cloud database/auth dependency.
+`npm run build` creates the static website in `web-dist/`; `npm run preflight` checks that folder for broken asset links, development URLs, leaked secrets and host limits. Cloudflare Pages (free) is the selected host because static asset requests are free and unlimited there, while Vercel's free Hobby plan is restricted to non-commercial use. Nothing has been deployed or published yet; `DEPLOYMENT.md` contains the verified comparison, the exact publish commands, the post-deploy checklist and rollback steps. The app's browser bundle is static and lightweight; the Supabase project is the ongoing cloud database/auth dependency.
 
 - Supabase Free is listed at $0 with 50,000 monthly active users, 500 MB database, 5 GB egress, 1 GB file storage and a two-active-project limit, but free projects pause after one week of inactivity. This is unsuitable for promising uninterrupted production service.
 - Supabase Pro starts at $25/month and includes $10/month compute credits covering one Micro compute instance under the published pricing description. Usage beyond included quotas, storage/egress, email SMTP, static hosting, domains, transaction fees, currency conversion and taxes may add cost. Prices/quotas can change; check the official pricing page before deployment.
