@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#f7f5ef"/>
+  <path d="M0 610H1200" stroke="#e6e3da"/>
+  <text x="78" y="96" fill="#35533d" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="4">MENU LEVE</text>
+  <text x="78" y="220" fill="#242b21" font-family="Georgia,serif" font-size="76">One menu.</text>
+  <text x="78" y="306" fill="#242b21" font-family="Georgia,serif" font-size="76">Duas línguas.</text>
+  <text x="82" y="366" fill="#70766c" font-family="Arial,sans-serif" font-size="21">English + Português · Preços em MZN · USD estimado</text>
+  <text x="82" y="414" fill="#70766c" font-family="Arial,sans-serif" font-size="18">Editor local · Carrinho · Pedido preparado para WhatsApp</text>
+  <text x="82" y="459" fill="#70766c" font-family="Arial,sans-serif" font-size="16">HTML leve, sem mensalidade, bibliotecas ou rastreio.</text>
+  <rect x="820" y="110" width="286" height="590" rx="36" fill="#fffefa" stroke="#dcdacf" stroke-width="3"/>
+  <rect x="924" y="129" width="78" height="7" rx="4" fill="#dcdacf"/>
+  <text x="845" y="183" fill="#242b21" font-family="Georgia,serif" font-size="25">Green Bowl Café</text>
+  <text x="845" y="211" fill="#242b21" font-family="Georgia,serif" font-size="18">Café Tigela Verde</text>
+  <text x="845" y="237" fill="#70766c" font-family="Arial,sans-serif" font-size="11">ENGLISH / PORTUGUÊS · DEMO</text>
+  <rect x="844" y="258" width="237" height="76" rx="4" fill="#f7f5ef" stroke="#e6e3da"/>
+  <circle cx="879" cy="296" r="21" fill="#edf0e3"/>
+  <text x="864" y="301" fill="#74825b" font-family="Georgia,serif" font-size="13">01</text>
+  <text x="911" y="288" fill="#242b21" font-family="Georgia,serif" font-size="17">Sunrise bowl</text>
+  <text x="911" y="315" fill="#35533d" font-family="Arial,sans-serif" font-size="12" font-weight="700">350 MT · $5.46 USD</text>
+  <rect x="844" y="345" width="237" height="76" rx="4" fill="#f7f5ef" stroke="#e6e3da"/>
+  <circle cx="879" cy="383" r="21" fill="#f3e9d9"/>
+  <text x="864" y="388" fill="#a4784d" font-family="Georgia,serif" font-size="13">02</text>
+  <text x="911" y="375" fill="#242b21" font-family="Georgia,serif" font-size="16">Tigela do amanhecer</text>
+  <text x="911" y="402" fill="#35533d" font-family="Arial,sans-serif" font-size="12" font-weight="700">350 MT · $5.46 USD</text>
+  <rect x="844" y="432" width="237" height="76" rx="4" fill="#f7f5ef" stroke="#e6e3da"/>
+  <circle cx="879" cy="470" r="21" fill="#e4ece8"/>
+  <text x="864" y="475" fill="#658176" font-family="Georgia,serif" font-size="13">03</text>
+  <text x="911" y="462" fill="#242b21" font-family="Georgia,serif" font-size="17">Lemon grilled chicken</text>
+  <text x="911" y="489" fill="#35533d" font-family="Arial,sans-serif" font-size="12" font-weight="700">650 MT · $10.14 USD</text>
+  <rect x="844" y="536" width="237" height="48" rx="3" fill="#35533d"/>
+  <text x="866" y="566" fill="#fffefa" font-family="Arial,sans-serif" font-size="13" font-weight="700">Ver pedido  →</text>
+  <text x="82" y="692" fill="#829366" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">HTML · CSS · JAVASCRIPT · JSON</text>
+  <text x="82" y="731" fill="#70766c" font-family="Arial,sans-serif" font-size="13">Illustrative demo rate only — not current. Replace the sample menu and rate.</text>
+</svg>

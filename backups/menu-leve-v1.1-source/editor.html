@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A local editor for your bilingual digital menu and currency settings.">
+    <title>Edit menu — Menu Leve</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="editor.css">
+    <script src="editor.js" defer></script>
+  </head>
+  <body>
+    <header class="editor-header">
+      <a class="editor-brand" href="index.html">menu<span>.</span>leve</a>
+      <div class="editor-header-tools">
+        <label class="editor-language"><span class="sr-only">Editor language</span>
+          <select id="editor-language" aria-label="Editor language">
+            <option value="en" selected>English</option>
+            <option value="pt">Português</option>
+          </select>
+        </label>
+        <a class="back-link" href="index.html" data-i18n="preview">View menu ↗</a>
+      </div>
+    </header>
+    <main class="editor-main">
+      <section class="intro">
+        <p class="eyebrow" data-i18n="eyebrow">LOCAL TOOL · NO ACCOUNT</p>
+        <h1 data-i18n="title">Edit your menu.</h1>
+        <p data-i18n="intro">Fill in your details and download a new <code>catalog.json</code>. Nothing is uploaded.</p>
+      </section>
+
+      <form id="menu-form">
+        <section class="form-section">
+          <div class="section-title"><span>01</span><h2 data-i18n="business">The business</h2></div>
+          <div class="field-grid">
+            <label><span data-i18n="nameEn">Business name · English</span>
+              <input id="business-name-en" name="businessNameEn" maxlength="80" placeholder="Example: Market Street Café">
+            </label>
+            <label><span data-i18n="namePt">Business name · Portuguese</span>
+              <input id="business-name-pt" name="businessNamePt" maxlength="80" placeholder="Ex.: Café da Praça">
+            </label>
+            <label><span data-i18n="whatsapp">WhatsApp number with international calling code</span>
+              <input id="whatsapp-number" name="whatsappNumber" inputmode="tel" placeholder="258 + number, digits only">
+              <small data-i18n="whatsappHelp">Leave blank to disable direct sending.</small>
+            </label>
+            <label><span data-i18n="rate">MZN per 1 USD</span>
+              <input id="exchange-rate" name="exchangeRate" type="number" min="0.0001" step="any" placeholder="Example only: 64.10">
+              <small data-i18n="rateHelp">Set a rate yourself. USD is an estimate, not live; leave blank to show MZN only.</small>
+            </label>
+            <label class="full-width"><span data-i18n="taglineEn">Short tagline · English</span>
+              <input id="tagline-en" name="taglineEn" maxlength="140" placeholder="Fresh plates, local ingredients">
+            </label>
+            <label class="full-width"><span data-i18n="taglinePt">Short tagline · Portuguese</span>
+              <input id="tagline-pt" name="taglinePt" maxlength="140" placeholder="Pratos frescos, ingredientes locais">
+            </label>
+            <label class="full-width"><span data-i18n="rateLabel">Rate date or label</span>
+              <input id="rate-label" name="rateLabel" maxlength="100" placeholder="Example only — replace before use">
+            </label>
+          </div>
+          <div class="currency-options">
+            <label class="check-option"><input id="display-both" type="checkbox" checked><span data-i18n="both">Show MZN and USD where a rate is set</span></label>
+            <label class="primary-currency"><span data-i18n="primary">Primary currency if showing one</span>
+              <select id="primary-currency">
+                <option value="MZN">MZN · Meticais</option>
+                <option value="USD">USD · US dollars</option>
+              </select>
+            </label>
+          </div>
+          <p class="rate-disclosure" data-i18n="disclosure">USD amounts are estimates based on the rate you configure. The demo rate is illustrative, not live or current. Replace it before use.</p>
+        </section>
+
+        <section class="form-section products-section">
+          <div class="section-title"><span>02</span><h2 data-i18n="products">Products and prices</h2></div>
+          <p class="section-note" data-i18n="productsNote">Enter the source price in whole MZN. Add English and Portuguese text; a missing translation falls back to the other language.</p>
+          <div id="product-rows"></div>
+          <button id="add-product" class="secondary-button" type="button" data-i18n="addProduct">+ Add product</button>
+        </section>
+
+        <section class="form-section import-section">
+          <div class="section-title"><span>03</span><h2 data-i18n="importTitle">Continue an existing menu</h2></div>
+          <p class="section-note" data-i18n="importNote">Choose a current or older-format catalog.json file. It is read only in this browser.</p>
+          <label class="file-button"><span data-i18n="importButton">Import catalog.json</span>
+            <input id="import-file" type="file" accept=".json,application/json">
+          </label>
+        </section>
+
+        <div class="form-actions">
+          <p id="editor-status" role="status" aria-live="polite" data-i18n="status">When ready, download the file and replace the menu's catalog.json.</p>
+          <button id="download-catalog" class="primary-button" type="submit" data-i18n="download">Download catalog.json ↓</button>
+        </div>
+      </form>
+      <p class="privacy-note" data-i18n="privacy">This editor runs on your device. It does not upload or store your data on a server.</p>
+    </main>
+    <footer class="editor-footer" data-i18n="footer">Menu Leve · local editing tool included</footer>
+  </body>
+</html>

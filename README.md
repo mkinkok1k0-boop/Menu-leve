@@ -1,0 +1,108 @@
+# Menu Leve v1.2 — online menu maker
+
+Menu Leve is a bilingual menu-making application, not a restaurant ordering or food-payment service. Restaurant owners can edit English and Portuguese menu text, add dish photos, configure MZN/USD display, preview, save private projects when Supabase is configured, and export standalone HTML, print/PDF, or catalogue JSON. The included café and all menu items/prices are fictional.
+
+**Launch status:** the front end, sample editor, PostgreSQL schema, row-level security, and server-side entitlement logic are implemented. No Supabase project, OAuth credentials, production email delivery, hosting, domain, merchant account, or payment integration has been configured. Cloud account flows require the setup below; payment buttons are deliberately disabled. Nothing is published or for sale.
+
+## Run and test locally
+
+Use Node.js 22.12 or newer and npm. Linux Mint can run the app without global packages:
+
+```bash
+cd ~/first-income-project
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Open the local URL printed by Vite. Leave the Supabase values blank to try the local sample editor; it does not save projects online, but bilingual editing, photo compression, JSON import/export, standalone HTML export, and print/PDF preview work locally. Stop Vite with `Ctrl+C`.
+
+```bash
+npm test                 # menu-domain unit tests + PostgreSQL-emulation/RLS tests
+npm run build            # creates web-dist/; does not overwrite release ZIPs
+npm run test:browser     # local Chrome functional/mobile/console checks and screenshots
+npm run test:all
+```
+
+The database tests use PGlite to execute the actual migration and exercise policies/functions. They are not a deployment to Supabase and do not test a real OAuth/email/provider transaction. Browser tests run headless Chrome and refresh the genuine screenshots in `previews/`.
+
+To check the built deployment rather than Vite's development server, run `npm run preview -- --port 4173` after building, then in a second terminal run `MENU_LEVE_TEST_URL=http://127.0.0.1:4173 npm run test:browser`. The test runner uses its own local headless Chrome and also checks the built example-menu page.
+
+## Configure Supabase cloud accounts
+
+The frontend uses Supabase Auth and PostgreSQL (`@supabase/supabase-js`). Cloud projects are private to the signed-in owner through database RLS, and new projects must be created through the `create_menu_project` RPC. Do not expose a service-role key in browser code.
+
+1. Create a Supabase project and run `supabase/migrations/202610240001_menu_leve_saas.sql` in the SQL Editor (or apply it with the Supabase CLI). Confirm the migration succeeds before configuring login.
+2. In Supabase **Project Settings → API**, put the project URL and publishable/anon key in `.env.local` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. The anon key is intentionally browser-visible; RLS is the access boundary. Do not use a `service_role` key for either variable.
+3. Set the Supabase Auth **Site URL** and allowlist the exact local and production redirect URLs. For development, add the Vite origin (normally `http://localhost:5173` or `http://127.0.0.1:5173`).
+4. For Google, create an OAuth web client in Google Cloud Console, add the application origin, and register the Supabase callback URL shown in the Supabase Google provider settings. Enable Google in Supabase Auth and store the client secret only in the Supabase dashboard. Supabase requires OpenID, email, and profile scopes; follow its [Google setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google). For Facebook, create a Meta app, configure its OAuth redirect to the Supabase callback, and add its app ID/secret in Supabase Auth. Follow the [Facebook setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook), including the required email permission.
+5. Email magic-link sign-in is provided by Supabase Auth; a new address is automatically registered and receives the one lifetime free-project claim. Set up production SMTP and verify rate limits/deliverability before launch; Supabase's built-in email sending is not a production mail service.
+6. Restart Vite after changing `.env.local`. For a hosted static build, set the two `VITE_` values in that host's **build-time** environment and run `npm run build`. These values are compiled into the public browser application.
+
+Provider credentials and a real Supabase project are not included. OAuth callback handling and cloud persistence cannot be claimed as live-tested until those credentials, allowed URLs, and email setup have been provided and exercised.
+
+### Account deletion
+
+The account page invokes the `delete-account` Supabase Edge Function. Deploy it only after a real Supabase project is configured, set an exact `APP_ORIGIN` function secret, and keep Supabase's service-role key in the Edge Function environment only. The function verifies the user's bearer token server-side and refuses to delete an account with a pending, past-due, or active subscription. Deploy/test this function in a non-production Supabase project before launch. Deleting an account cascades its private menus, profile, free entitlement and unused credits; minimal provider billing records are detached from the account, not used to restore access.
+
+Users can also export any menu as JSON before deleting. There is no automatic data backup configured by this source package.
+
+## Menu editing, currencies and export
+
+- English is the demonstration default; the interface and public example menu can switch to Portuguese. Missing translations fall back to the available language. Each menu stores English and Portuguese business names/taglines, categories, dish names and descriptions.
+- Add, edit, reorder, show/hide, or remove categories and dishes. Optional JPEG/PNG/WebP dish photos are compressed in the browser to WebP (350 KB maximum each) and embedded in the catalogue; ingredient photos are not a separate feature.
+- MZN whole-metical prices are the source values. Set an MZN-per-USD rate and a date/source label yourself to show indicative USD estimates. No rate is fetched or represented as live. USD is rounded to two decimal places from `MZN ÷ configured MZN-per-USD`; when the rate is blank, USD-only preference safely falls back to MZN. The disclosure is included in previews and portable HTML.
+- The editor imports compatible catalogue JSON, including the previous single-language v1.1 format. Export JSON for backup/restore, or export a standalone HTML file with a language switch and a print button. The browser's print dialog can save a PDF; a dedicated PDF-generation service is not bundled.
+- A project may contain up to 100 dishes, 30 categories, and 8 MB of normalized JSON. Images are part of that limit.
+- The locally opened sample editor is a draft: it cannot save to the cloud. A signed-in user can create one free project, save/reopen it across devices, and export it. Existing projects remain editable/exportable even after subscription access ends.
+
+### Deliver a finished restaurant menu
+
+Open a saved project, review its text, prices, language fallback, rate label and photos with the restaurant owner, then export the standalone HTML or print/save it as PDF. The owner can provide that file to the restaurant to host on its own website or other chosen static hosting. The JSON export is the editable backup and should be retained separately. Menu Leve does not publish or host the restaurant's exported menu in this release. Do not upload a customer's menu, publish it, or contact prospective customers without that customer's and the operator's approval.
+
+## Plans, entitlements and payments
+
+The database is designed for three access states:
+
+| Access | Draft terms | Enforcement |
+| --- | --- | --- |
+| Free | One lifetime menu per account, fully editable/exportable | Signup creates an entitlement row; a transaction-locked server RPC claims it once. Deleting the menu does not reset it. |
+| One-time | **$3.68 USD** for each additional menu | A verified provider event can create one idempotent permanent credit. Deleting a project does not return a redeemed credit. |
+| Subscription | **$5.99/month proposed draft**, not approved or live | Active access allows new projects; the RPC uses subscription access before spending one-time credits. Expired/cancelled subscription does not remove or lock existing projects. |
+
+All current purchase/subscription controls are disabled. `supabase/functions/create-checkout` explicitly returns HTTP 503. No order can be initiated and no payment is simulated. The SQL payment-event RPC is executable only by `service_role`; it is not itself a webhook verifier. Any future provider must verify a signed event or retrieve transaction status server-side, validate account/product/amount/currency/status, then call the RPC. Refund/dispute events revoke only unused credits. Never grant access from a browser redirect, store card details, or put provider secrets in the front end.
+
+### Price and fee basis (not a live offer)
+
+The $5.99 subscription is a configurable research draft (`VITE_SUBSCRIPTION_DRAFT_PRICE`), not a validated market price. MenuTiger's public pricing page currently lists a free plan and paid plans at $17, $46 and $119 per month, but those bundles include restaurant ordering/POS/operations and are not equivalent menu-maker products. No defensible Mozambique-specific price evidence or direct menu-maker competitor median was found. Test willingness to pay before approving a price.
+
+The official PayPal Mozambique merchant-fee page lists 3.40% plus a fixed fee for domestic receipts in “all other markets” and 5.39% plus a fixed fee for most international receipts; the USD fixed fee shown is $0.30. At the international rate, a hypothetical $5.99 monthly payment would leave about **$5.37** before currency conversion, tax, refunds, disputes, payout costs, or other account-specific charges; about five such monthly payments would cover a $25/month Supabase Pro base plan before any other costs. This is arithmetic on the published fee schedule, not evidence that this merchant can activate PayPal subscriptions or receive a payout in Mozambique. Recheck fees and the account's actual terms before pricing.
+
+## Payments, eligibility and legal/age requirements
+
+PayPal's current Mozambique business pages advertise checkout and recurring payments, but its agreement says services vary by country and must be checked in the account. Merchant card acceptance, recurring billing, KYC, payout to the user's bank, and applicable account-specific fees have not been confirmed. The PayPal agreement requires an individual to be at least 18 or the local age of majority. A minor must not open or misrepresent an account; a guardian would need to be the genuine account owner and personally satisfy provider/platform requirements and consent.
+
+Vodacom's official M-Pesa pages list business collections, disbursements, payments and integrations/Open API. Commercial merchant onboarding, fees, API test/sandbox access, recurring billing and this application's web checkout eligibility were not verified. Paystack access was blocked in this research; Stripe support for this particular Mozambique-based merchant and payout setup was not confirmed. Therefore none is enabled. Before any real billing, verify merchant eligibility, identity/guardian rules, settlement currency and timing, taxes, refund/dispute duties, consumer and privacy rules, and cancellation mechanics with the provider and qualified local guidance.
+
+## Deployment, costs and backups
+
+`npm run build` creates the static website in `web-dist/`; deploy that directory to a static host only after configuration and review. No hosting provider/domain is selected and nothing has been published. The app's browser bundle is static and lightweight; the Supabase project is the ongoing cloud database/auth dependency.
+
+- Supabase Free is listed at $0 with 50,000 monthly active users, 500 MB database, 5 GB egress, 1 GB file storage and a two-active-project limit, but free projects pause after one week of inactivity. This is unsuitable for promising uninterrupted production service.
+- Supabase Pro starts at $25/month and includes $10/month compute credits covering one Micro compute instance under the published pricing description. Usage beyond included quotas, storage/egress, email SMTP, static hosting, domains, transaction fees, currency conversion and taxes may add cost. Prices/quotas can change; check the official pricing page before deployment.
+- No static hosting, custom domain, SMTP provider, or recurring backup has been provisioned. Export JSON locally from the editor as a portable project backup. A production operator must configure and test database backups/restore and account deletion.
+
+## Product package and launch checklist
+
+The distributable is `dist/menu-leve-v1.2.zip`. `package.py` packages the app source, built static output, migration, Edge Functions, tests and documentation; it does not include `node_modules/`, secrets, or user data. To rebuild:
+
+```bash
+npm ci
+npm run test:all
+npm run build
+python3 package.py
+```
+
+Before a public launch: configure Supabase and both required auth paths, set up trustworthy production email, test OAuth and account deletion, choose hosting and verify its costs/terms, review privacy/terms/license and account deletion requirements, and resolve an eligible payment/guardian arrangement before enabling any billing. No website is deployed, no account has been created, no customers have been contacted, and no money has been spent or charged.
+
+`LISTING-DRAFT.md` is an unpublished, feature-accurate description; `MARKET-RESEARCH.md` records verified facts, estimates and untested hypotheses. `LICENSE.txt` explains why the previous downloadable-template license does not cover this SaaS.

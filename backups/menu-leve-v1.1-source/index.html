@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f5ef">
+    <meta name="description" content="A lightweight bilingual digital menu template with WhatsApp ordering.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>Digital menu</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#menu" data-i18n="skip">Skip to menu</a>
+    <header class="topbar">
+      <a class="wordmark" href="#" data-i18n-aria="home">menu<span>.</span>leve</a>
+      <div class="topbar-tools">
+        <span class="topbar-note" data-i18n="topnote">DIGITAL MENU · MOZAMBIQUE</span>
+        <label class="language-control">
+          <span class="sr-only">Language / Idioma</span>
+          <select id="language-select" aria-label="Language / Idioma">
+            <option value="en" selected>English</option>
+            <option value="pt">Português</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="business-name">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot"></span><span data-i18n="eyebrow">MADE WITH CARE, SERVED WITH FLAVOUR</span></p>
+          <h1 id="business-name">Loading menu…</h1>
+          <p id="tagline" class="hero-description"></p>
+          <a class="text-link" href="#menu"><span data-i18n="explore">Explore the menu</span> <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-ring"></div>
+          <div class="art-plate"><span>made<br>to order</span></div>
+          <div class="art-spark spark-one">✳</div>
+          <div class="art-spark spark-two">✳</div>
+          <span class="art-caption" data-i18n="art">GOOD · SIMPLE · LOCAL</span>
+        </div>
+      </section>
+
+      <div id="demo-notice" class="demo-notice" hidden></div>
+      <p id="currency-note" class="currency-note"></p>
+
+      <section id="menu" class="menu-section" aria-labelledby="menu-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" data-i18n="notice">CHOOSE WITH CARE</p>
+            <h2 id="menu-heading" data-i18n="menu">Our menu</h2>
+          </div>
+          <label class="search-box">
+            <span class="sr-only" data-i18n="search">Search the menu</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="search" type="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search…" autocomplete="off">
+          </label>
+        </div>
+
+        <div id="categories" class="categories" role="group" aria-label="Filter by category" data-i18n-aria="filter"></div>
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+        <div id="product-list" class="product-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="how-it-works" aria-label="How to order" data-i18n-aria="how">
+        <span class="step-number">01</span>
+        <p><strong data-i18n="choose">Choose.</strong> <span data-i18n="chooseText">Add your favourites.</span></p>
+        <span class="step-divider" aria-hidden="true"></span>
+        <span class="step-number">02</span>
+        <p><strong data-i18n="order">Order.</strong> <span data-i18n="orderText">Confirm on WhatsApp.</span></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="wordmark" href="#" data-i18n-aria="home">menu<span>.</span>leve</a>
+      <p id="footer-name"></p>
+      <a href="#menu" data-i18n="back">Back to menu ↑</a>
+    </footer>
+
+    <div id="cart-bar" class="cart-bar" hidden>
+      <div class="cart-summary">
+        <span id="cart-count" class="cart-count">0</span>
+        <span id="cart-label">items in order</span>
+      </div>
+      <span id="cart-total" class="cart-total"></span>
+      <button id="open-cart" class="cart-button" type="button"><span data-i18n="viewOrder">View order</span> <span aria-hidden="true">→</span></button>
+    </div>
+
+    <dialog id="cart-dialog" class="cart-dialog" aria-labelledby="cart-title">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow" data-i18n="yourChoice">YOUR SELECTION</p>
+          <h2 id="cart-title" data-i18n="yourOrder">Your order</h2>
+        </div>
+        <button id="close-cart" class="icon-button" type="button" aria-label="Close" data-i18n-aria="close">×</button>
+      </div>
+      <div id="cart-items" class="cart-items"></div>
+      <div class="order-total"><span data-i18n="total">Estimated total</span><strong id="dialog-total"></strong></div>
+      <p id="order-help" class="order-help"></p>
+      <button id="checkout" class="checkout-button" type="button"><span data-i18n="checkout">Continue to WhatsApp</span> <span aria-hidden="true">↗</span></button>
+      <button id="copy-order" class="copy-button" type="button" hidden data-i18n="copy">Copy order message</button>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

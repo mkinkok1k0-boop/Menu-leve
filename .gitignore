@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+!.env.test.example
+node_modules/
+web-dist/
+.supabase/
+supabase/.branches/
+supabase/.temp/
+supabase/functions/.env
+supabase/functions/.env.local
+playwright-report/
+test-results/

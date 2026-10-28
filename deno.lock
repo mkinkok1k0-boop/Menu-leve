@@ -1,0 +1,15 @@
+{
+  "version": "5",
+  "remote": {
+    "https://esm.sh/@supabase/supabase-js@2.118.0": "56fce2ec273698af8a739c03a005c4b2160e163e5d2c0ede05de7e9bd47e28b8"
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@electric-sql/pglite@0.5.11",
+        "npm:@supabase/supabase-js@2.118.0",
+        "npm:vite@8.3.5"
+      ]
+    }
+  }
+}

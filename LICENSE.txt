@@ -1,0 +1,21 @@
+MENU LEVE v1.2 — SOFTWARE AND CUSTOMER-CONTENT NOTICE
+
+The previous v1.1 licence applied to the downloadable one-project menu
+template. It does not define the terms for this online menu-making service or
+grant a customer the right to redistribute the application source.
+
+The v1.2 application is a development package for its operator. It is not an
+open-source licence and is not a customer subscription agreement. Menu content
+created by a customer remains that customer's content; a customer may edit,
+export, print, and publish the menu they create, subject to rights in any
+content or images they upload.
+
+Before accepting customers or payments, the operator must publish and obtain
+appropriate review of the actual service terms, privacy notice, data-retention
+and deletion policy, refund/cancellation terms, and any required local notices.
+This file is informational and does not replace legal advice or those terms.
+
+Third-party packages retain their respective licences; see package metadata
+before redistribution. The software is supplied without a promise of uptime,
+hosting, earnings, provider eligibility, or compatibility with third-party
+services. No payment service is enabled in this release.

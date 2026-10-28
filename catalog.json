@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 2,
+  "businessName": {
+    "en": "Green Bowl Café",
+    "pt": "Café Tigela Verde"
+  },
+  "tagline": {
+    "en": "Fresh plates, local ingredients",
+    "pt": "Pratos frescos, ingredientes locais"
+  },
+  "phone": "",
+  "currencySettings": {
+    "exchangeRateMznPerUsd": 64.1,
+    "rateLabel": "Illustrative demo rate only — not current",
+    "displayBothCurrencies": true,
+    "primaryCurrency": "MZN"
+  },
+  "notice": {
+    "en": "Demo menu: names and prices are examples. Replace them with your own before publishing.",
+    "pt": "Menu de demonstração: nomes e preços são exemplos. Substitua-os pelos seus antes de publicar."
+  },
+  "categories": [
+    { "id": "bowls", "name": { "en": "Bowls", "pt": "Tigelas" } },
+    { "id": "mains", "name": { "en": "Main plates", "pt": "Pratos principais" } },
+    { "id": "drinks", "name": { "en": "Drinks", "pt": "Bebidas" } },
+    { "id": "desserts", "name": { "en": "Desserts", "pt": "Sobremesas" } }
+  ],
+  "products": [
+    {
+      "id": "sunrise-bowl",
+      "name": { "en": "Sunrise bowl", "pt": "Tigela do amanhecer" },
+      "description": { "en": "Seasonal fruit, creamy yoghurt, toasted coconut and a little honey.", "pt": "Fruta da época, iogurte cremoso, coco tostado e um toque de mel." },
+      "price": 350,
+      "categoryId": "bowls",
+      "category": { "en": "Bowls", "pt": "Tigelas" },
+      "symbol": "◉",
+      "featured": true
+    },
+    {
+      "id": "garden-bowl",
+      "name": { "en": "Garden bowl", "pt": "Tigela da horta" },
+      "description": { "en": "Crisp greens, ripe tomato, avocado and a bright citrus dressing.", "pt": "Folhas frescas, tomate maduro, abacate e molho cítrico." },
+      "price": 420,
+      "categoryId": "bowls",
+      "category": { "en": "Bowls", "pt": "Tigelas" },
+      "symbol": "❋"
+    },
+    {
+      "id": "market-rice",
+      "name": { "en": "Market rice plate", "pt": "Arroz do mercado" },
+      "description": { "en": "Fluffy rice, seasonal vegetables and a gently spiced sauce.", "pt": "Arroz soltinho, legumes da época e um molho suave de especiarias." },
+      "price": 500,
+      "categoryId": "mains",
+      "category": { "en": "Main plates", "pt": "Pratos principais" },
+      "symbol": "⌁",
+      "featured": true
+    },
+    {
+      "id": "grilled-chicken",
+      "name": { "en": "Lemon grilled chicken", "pt": "Frango grelhado com limão" },
+      "description": { "en": "Char-grilled chicken, lemon, herbs and a choice of sides.", "pt": "Frango na grelha, limão, ervas e acompanhamento à escolha." },
+      "price": 650,
+      "categoryId": "mains",
+      "category": { "en": "Main plates", "pt": "Pratos principais" },
+      "symbol": "✳"
+    },
+    {
+      "id": "ginger-lemonade",
+      "name": { "en": "Ginger lemonade", "pt": "Limonada com gengibre" },
+      "description": { "en": "Fresh lemon, a hint of ginger and just enough sweetness.", "pt": "Limão fresco, um toque de gengibre e a doçura certa." },
+      "price": 150,
+      "categoryId": "drinks",
+      "category": { "en": "Drinks", "pt": "Bebidas" },
+      "symbol": "◌"
+    },
+    {
+      "id": "hibiscus-iced-tea",
+      "name": { "en": "Hibiscus iced tea", "pt": "Chá gelado de hibisco" },
+      "description": { "en": "A refreshing floral tea served chilled.", "pt": "Infusão floral refrescante, servida bem fresca." },
+      "price": 180,
+      "categoryId": "drinks",
+      "category": { "en": "Drinks", "pt": "Bebidas" },
+      "symbol": "≈"
+    },
+    {
+      "id": "coconut-pudding",
+      "name": { "en": "Coconut pudding", "pt": "Pudim de coco" },
+      "description": { "en": "Silky coconut pudding finished with toasted flakes.", "pt": "Pudim de coco suave, finalizado com lascas tostadas." },
+      "price": 220,
+      "categoryId": "desserts",
+      "category": { "en": "Desserts", "pt": "Sobremesas" },
+      "symbol": "◇"
+    }
+  ]
+}

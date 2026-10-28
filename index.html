@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ed">
+    <meta name="description" content="Create, edit, and export bilingual digital restaurant menus with Menu Leve.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/saas.css">
+    <title>Menu Leve — Digital menu maker</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="#home" aria-label="Menu Leve home">menu<span>.</span>leve</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button type="button" class="nav-button" data-page="dashboard" data-i18n="navMenus">My menus</button>
+        <button type="button" class="nav-button" data-page="pricing" data-i18n="navPlans">Plans</button>
+        <button type="button" class="nav-button" data-page="account" data-i18n="navAccount">Account</button>
+      </nav>
+      <div class="header-actions">
+        <label class="language-picker"><span class="sr-only">Interface language</span>
+          <select id="ui-language" aria-label="Interface language">
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+          </select>
+        </label>
+        <button id="sign-out" class="secondary-button small-button" type="button" hidden data-i18n="signOut">Sign out</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="page-home" class="page page-active">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow" data-i18n="heroEyebrow">YOUR MENU, MADE YOUR WAY</p>
+            <h1 data-i18n="heroTitle">A clear menu.<br>A simple editor.</h1>
+            <p class="hero-lede" data-i18n="heroText">Create a bilingual digital menu, save your work, and export a standalone page ready to print or share.</p>
+            <div class="hero-actions">
+              <button class="primary-button" type="button" data-page="auth" data-i18n="getStarted">Get started</button>
+              <a class="text-link" href="menu-preview.html" data-i18n="viewExample">View example menu ↗</a>
+            </div>
+            <button id="local-demo" class="text-button local-demo-link" type="button" data-i18n="localDraftCreate">Try the editor locally</button>
+            <p class="muted small-copy" data-i18n="freeTrialLine">Your first menu is free. No card required.</p>
+          </div>
+          <div class="hero-preview" aria-label="Menu preview">
+            <div class="preview-top"><span class="preview-dot"></span><span data-i18n="previewLabel">BILINGUAL MENU PREVIEW</span></div>
+            <div class="preview-dish"><span class="dish-symbol">◉</span><div><strong data-text-en="Sunrise bowl" data-text-pt="Tigela do amanhecer">Sunrise bowl</strong><small>350 MT · $5.46 USD</small></div></div>
+            <div class="preview-dish"><span class="dish-symbol warm">✳</span><div><strong data-text-en="Market rice plate" data-text-pt="Arroz do mercado">Market rice plate</strong><small>500 MT · $7.80 USD</small></div></div>
+            <p class="preview-disclosure" data-i18n="sampleRateNote">Illustrative exchange rate only — not current.</p>
+          </div>
+        </div>
+
+        <section class="auth-panel" aria-labelledby="auth-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow" data-i18n="authEyebrow">SAVE YOUR WORK ONLINE</p>
+              <h2 id="auth-title" data-i18n="authTitle">Sign in to your workspace.</h2>
+              <p id="auth-config-status" class="muted"></p>
+            </div>
+          </div>
+          <div class="auth-actions">
+            <button id="google-sign-in" class="secondary-button provider-button" type="button" disabled><span class="provider-icon">G</span><span data-i18n="continueGoogle">Continue with Google</span></button>
+            <button id="facebook-sign-in" class="secondary-button provider-button" type="button" disabled><span class="provider-icon">f</span><span data-i18n="continueFacebook">Continue with Facebook</span></button>
+          </div>
+          <form id="email-sign-in" class="email-form">
+            <label for="sign-in-email" data-i18n="emailLabel">Or get a sign-in link by email</label>
+            <div class="inline-field">
+              <input id="sign-in-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+              <button class="primary-button" type="submit" disabled data-i18n="sendLink">Send link</button>
+            </div>
+          </form>
+          <p id="auth-message" class="status-message" role="status" aria-live="polite"></p>
+          <p class="privacy-note" data-i18n="authPrivacy">Your projects are private to your account. Menu Leve does not collect food orders or customer payments.</p>
+        </section>
+      </section>
+
+      <section id="page-dashboard" class="page" hidden>
+        <div class="page-heading">
+          <div><p class="eyebrow" data-i18n="workspaceEyebrow">YOUR WORKSPACE</p><h1 data-i18n="myMenus">My menus</h1></div>
+          <button id="create-menu" class="primary-button" type="button" data-i18n="createMenu">+ Create menu</button>
+        </div>
+        <div id="account-summary" class="summary-strip" aria-live="polite"></div>
+        <p id="dashboard-message" class="status-message" role="status" aria-live="polite"></p>
+        <div id="project-list" class="project-grid"></div>
+        <section class="example-callout">
+          <div><p class="eyebrow" data-i18n="exampleEyebrow">START WITH A SAMPLE</p><h2 data-i18n="exampleTitle">See how a finished menu looks.</h2><p data-i18n="exampleText">Open the fictional sample, then create your own private project when ready.</p></div>
+          <a class="secondary-button" href="menu-preview.html" data-i18n="openExample">Open example menu ↗</a>
+        </section>
+      </section>
+
+      <section id="page-editor" class="page" hidden>
+        <div class="editor-topline">
+          <button id="back-to-projects" class="text-button" type="button" data-i18n="backToMenus">← My menus</button>
+          <div class="save-state"><span id="save-indicator" class="save-dot"></span><span id="save-status" role="status" data-i18n="saved">Saved</span></div>
+          <button id="save-project" class="primary-button compact-button" type="button" data-i18n="saveProject">Save changes</button>
+        </div>
+        <div class="editor-title-row">
+          <label class="project-title-label"><span class="sr-only" data-i18n="menuTitle">Menu title</span><input id="project-name" maxlength="100" value="Untitled menu"></label>
+          <div class="editor-actions">
+            <button id="export-catalog" class="secondary-button" type="button" data-i18n="exportJson">Export JSON</button>
+            <label class="secondary-button import-label"><span data-i18n="importJson">Import JSON</span><input id="import-catalog" type="file" accept=".json,application/json"></label>
+            <button id="export-html" class="primary-button" type="button" data-i18n="exportHtml">Export menu HTML</button>
+            <button id="print-menu" class="secondary-button" type="button" data-i18n="printPdf">Print / Save PDF</button>
+          </div>
+        </div>
+        <div class="editor-layout">
+          <form id="catalog-editor" class="editor-form">
+            <details open class="editor-section">
+              <summary><span>01</span><span data-i18n="businessSettings">Menu details</span></summary>
+              <div class="field-grid">
+                <label><span data-i18n="businessNameEn">Business/menu name · English</span><input name="businessEn" maxlength="80" required></label>
+                <label><span data-i18n="businessNamePt">Business/menu name · Portuguese</span><input name="businessPt" maxlength="80"></label>
+                <label><span data-i18n="taglineEn">Description · English</span><input name="taglineEn" maxlength="140"></label>
+                <label><span data-i18n="taglinePt">Description · Portuguese</span><input name="taglinePt" maxlength="140"></label>
+              </div>
+            </details>
+            <details open class="editor-section">
+              <summary><span>02</span><span data-i18n="currencySettings">Price display</span></summary>
+              <div class="field-grid currency-grid">
+                <label><span data-i18n="rateField">MZN per 1 USD</span><input name="exchangeRate" type="number" min="0.0001" step="any" data-i18n-placeholder="ratePlaceholder" placeholder="Leave blank for MZN only"></label>
+                <label><span data-i18n="rateLabelField">Rate date or label</span><input name="rateLabel" maxlength="100"></label>
+                <label><span data-i18n="primaryCurrency">Primary currency</span><select name="primaryCurrency"><option value="MZN">MZN · Meticais</option><option value="USD">USD · US dollars</option></select></label>
+                <label class="checkbox-label"><input name="displayBothCurrencies" type="checkbox"><span data-i18n="showBoth">Show both MZN and USD when configured</span></label>
+              </div>
+              <p class="rate-disclosure" data-i18n="rateDisclosure">USD values are estimates from the rate you enter; no live conversion is fetched.</p>
+            </details>
+            <section class="editor-section dishes-section">
+              <div class="section-row"><h2><span>03</span><span data-i18n="categoriesAndDishes">Categories and dishes</span></h2><button id="add-category" class="text-button" type="button" data-i18n="addCategory">+ Category</button></div>
+              <div id="category-list" class="category-list"></div>
+              <div class="section-row dish-heading"><h2 data-i18n="dishes">Dishes</h2><button id="add-dish" class="secondary-button" type="button" data-i18n="addDish">+ Add dish</button></div>
+              <div id="dish-list" class="dish-list"></div>
+            </section>
+          </form>
+          <aside class="preview-panel" aria-label="Live menu preview">
+            <div class="preview-toolbar"><strong data-i18n="livePreview">Live preview</strong><label><span class="sr-only" data-i18n="previewLanguage">Preview language</span><select id="preview-language" aria-label="Preview language"><option value="en">English</option><option value="pt">Português</option></select></label></div>
+            <div id="menu-preview" class="menu-preview"></div>
+            <p class="preview-help" data-i18n="previewHelp">Preview changes are saved to your project when you save.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="page-pricing" class="page" hidden>
+        <div class="page-heading"><div><p class="eyebrow" data-i18n="plansEyebrow">ACCESS THAT FITS YOUR WORK</p><h1 data-i18n="plansTitle">Simple menu pricing.</h1></div></div>
+        <div class="pricing-grid">
+          <article class="plan-card"><p class="eyebrow" data-i18n="freePlan">FREE TRIAL</p><p class="plan-price">$0</p><p data-i18n="freePlanText">One menu project, with full editing and export.</p><ul><li data-i18n="fullEditor">Bilingual menu editor</li><li data-i18n="saveCloud">Save and reopen online</li><li data-i18n="exportIncluded">HTML, print/PDF and JSON export</li></ul><span class="plan-note" data-i18n="oneLifetime">One free menu per account, once.</span></article>
+          <article class="plan-card plan-featured"><p class="eyebrow" data-i18n="oncePlan">ONE-TIME MENU</p><p class="plan-price">$3.68 <small data-i18n="perMenu">per extra menu</small></p><p data-i18n="oncePlanText">Buy one additional project. Edit and export it permanently.</p><ul><li data-i18n="oneMore">One permanent menu credit</li><li data-i18n="noRepeat">No repurchase to edit that menu</li><li data-i18n="keepData">Your project remains yours</li></ul><button class="secondary-button payment-disabled" type="button" disabled data-i18n="paymentsUnavailable">Purchases not enabled</button></article>
+          <article class="plan-card"><p class="eyebrow" data-i18n="subscriptionPlan">MULTI-MENU</p><p class="plan-price"><span id="subscription-price">$5.99</span><small data-i18n="monthly">/ month · proposed</small></p><p data-i18n="subscriptionText">Create multiple menus while your subscription is active.</p><ul><li data-i18n="multipleMenus">Create multiple projects while active</li><li data-i18n="keepExisting">Keep editing and exporting existing menus if it ends</li><li data-i18n="buyMore">One-time menu credits stay independent</li></ul><button class="secondary-button payment-disabled" type="button" disabled data-i18n="draftNotLive">Draft price · not for sale</button></article>
+        </div>
+        <p class="billing-disclosure" data-i18n="billingDisclosure">Payments are not configured. No purchase or subscription can be made. The $5.99/month figure is a draft, not an approved offer. There is no automatic conversion from a one-time purchase to a subscription.</p>
+      </section>
+
+      <section id="page-account" class="page" hidden>
+        <div class="page-heading"><div><p class="eyebrow" data-i18n="accountEyebrow">YOUR ACCOUNT</p><h1 data-i18n="accountTitle">Account and access</h1></div></div>
+        <div class="account-card">
+          <p><strong data-i18n="signedInAs">Signed in as</strong> <span id="account-email">—</span></p>
+          <div id="account-entitlements" class="summary-strip"></div>
+          <h2 class="account-menus-heading" data-i18n="savedMenus">Saved menus</h2>
+          <div id="account-project-list" class="project-grid account-project-grid"></div>
+          <div class="account-actions">
+            <button id="manage-subscription" class="secondary-button" type="button" disabled data-i18n="manageSubscription">Manage subscription</button>
+            <button id="delete-account" class="danger-button" type="button" data-i18n="deleteAccount">Delete my account and menus</button>
+          </div>
+          <p id="account-message" class="status-message" role="status" aria-live="polite"></p>
+          <p class="muted" data-i18n="deleteExplain">Account deletion removes your private menus, profile and unused menu access. Billing records required for financial audit are anonymised. Contact support before deleting if you have an active subscription; payment management is not enabled yet.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><a class="brand" href="#home">menu<span>.</span>leve</a><p data-i18n="footerPurpose">A menu-making tool. No food orders or restaurant payments.</p><a href="menu-preview.html" data-i18n="footerExample">Example menu</a></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <dialog id="delete-dialog" class="confirm-dialog">
+      <form method="dialog"><h2 data-i18n="confirmDelete">Delete your account?</h2><p data-i18n="confirmDeleteText">Your saved menu projects will be permanently deleted. This cannot be undone.</p><div class="dialog-actions"><button class="secondary-button" value="cancel" data-i18n="cancel">Cancel</button><button id="confirm-delete-account" class="danger-button" value="confirm" data-i18n="deleteAccount">Delete my account and menus</button></div></form>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
