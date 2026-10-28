@@ -9,7 +9,9 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/unit.test.mjs && node tests/database.test.mjs",
     "test:browser": "node tests/saas-browser-tests.mjs",
-    "test:all": "npm test && npm run build && npm run test:browser"
+    "test:all": "npm test && npm run build && npm run test:browser",
+    "preflight": "node scripts/preflight.mjs",
+    "deploy:cf": "npx --yes wrangler@4 pages deploy web-dist --project-name menu-leve"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.118.0"

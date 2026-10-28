@@ -5,9 +5,12 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 import { createServer as createViteServer } from "vite";
 
-const root = resolve(process.env.MENU_LEVE_ROOT || new URL("../", import.meta.url).pathname);
+// fileURLToPath is required on Windows: URL#pathname yields "/C:/..." and
+// resolve() would then produce "C:\\C:\\...".
+const root = resolve(process.env.MENU_LEVE_ROOT || fileURLToPath(new URL("../", import.meta.url)));
 const previewDir = resolve(root, "previews");
 const externalBaseUrl = process.env.MENU_LEVE_TEST_URL?.replace(/\/$/, "");
 const errors = [];
@@ -58,9 +61,24 @@ async function test(name, callback) {
   console.log(`PASS ${name}`);
 }
 
+function findChrome() {
+  if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
+  const candidates = process.platform === "win32"
+    ? [
+      resolve(process.env.PROGRAMFILES || "C:\\Program Files", "Google/Chrome/Application/chrome.exe"),
+      resolve(process.env["PROGRAMFILES(X86)"] || "C:\\Program Files (x86)", "Google/Chrome/Application/chrome.exe"),
+      resolve(process.env.LOCALAPPDATA || "", "Google/Chrome/Application/chrome.exe"),
+      resolve(process.env.PROGRAMFILES || "C:\\Program Files", "Microsoft/Edge/Application/msedge.exe")
+    ]
+    : process.platform === "darwin"
+      ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+      : ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"];
+  return candidates.find((candidate) => existsSync(candidate)) || "";
+}
+
 async function startChrome() {
-  const chromePath = process.env.CHROME_BIN || "/usr/bin/google-chrome";
-  if (!existsSync(chromePath)) throw new Error(`Chrome not found at ${chromePath}; set CHROME_BIN to a local Chrome executable.`);
+  const chromePath = findChrome();
+  if (!chromePath) throw new Error("Chrome not found; set CHROME_BIN to a local Chrome executable.");
   tempProfile = await mkdtemp(resolve(tmpdir(), "menu-leve-saas-chrome-"));
   browser = spawn(chromePath, [
     "--headless=new", "--disable-background-networking", "--disable-sync", "--disable-extensions",
