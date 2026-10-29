@@ -6,6 +6,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, relative, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { headersFor, parseHeaders } from "./headers.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = resolve(root, "web-dist");
@@ -108,11 +109,106 @@ if (!supabaseConfigured) {
   warnings.push("Supabase URL is not compiled in: cloud accounts/saving are disabled, local draft mode still works.");
 }
 
+/* --------------------------- build freshness ---------------------------- */
+
+// A deploy uploads whatever is in web-dist/, so a build older than the source
+// silently ships old code. Compare the newest source mtime with the newest
+// built file: a build rewrites index.html even when its inputs did not change.
+// A fresh git checkout gives every file the same timestamp, so the 2 s
+// tolerance keeps clone-then-deploy from reporting a false stale build.
+const SOURCE_ENTRIES = ["index.html", "menu-preview.html", "app.js", "menu-preview.js",
+  "saas.css", "favicon.svg", "catalog.json", "vite.config.js", "lib", "public"];
+const sourcePaths = [];
+for (const entry of SOURCE_ENTRIES) {
+  const full = join(root, entry);
+  if (!existsSync(full)) continue;
+  if ((await stat(full)).isDirectory()) sourcePaths.push(...await walk(full));
+  else sourcePaths.push(full);
+}
+const newestSource = { path: "", mtimeMs: 0 };
+for (const file of sourcePaths) {
+  const info = await stat(file);
+  if (info.mtimeMs > newestSource.mtimeMs) {
+    newestSource.path = relative(root, file);
+    newestSource.mtimeMs = info.mtimeMs;
+  }
+}
+let newestBuildMs = 0;
+for (const file of files) {
+  const info = await stat(file);
+  if (info.mtimeMs > newestBuildMs) newestBuildMs = info.mtimeMs;
+}
+const staleMs = newestSource.mtimeMs - newestBuildMs;
+const buildAgeMinutes = Math.round((Date.now() - newestBuildMs) / 60000);
+if (staleMs > 2000) {
+  const lagMinutes = Math.max(1, Math.round(staleMs / 60000));
+  problems.push(`web-dist/ is ${lagMinutes} min older than ${newestSource.path}; run npm run build`);
+}
+
+/* ------------------------------ _headers -------------------------------- */
+
+const headersBuilt = join(outDir, "_headers");
+const headersSource = join(root, "public", "_headers");
+let rules = [];
+if (existsSync(headersBuilt)) {
+  const text = await readFile(headersBuilt, "utf8");
+  rules = parseHeaders(text);
+  if (existsSync(headersSource) && (await readFile(headersSource, "utf8")) !== text) {
+    problems.push("web-dist/_headers differs from public/_headers (stale build)");
+  }
+  for (const rule of rules) {
+    if (rule.malformed) problems.push(`_headers line ${rule.line}: ${rule.malformed}`);
+    if (!rule.pattern) continue;
+    if (!rule.pattern.startsWith("/")) {
+      problems.push(`_headers line ${rule.line}: pattern "${rule.pattern}" must start with /`);
+    }
+    if (/\s/.test(rule.pattern)) {
+      problems.push(`_headers line ${rule.line}: pattern "${rule.pattern}" must not contain whitespace`);
+    }
+    if (!rule.headers.length) warnings.push(`_headers block "${rule.pattern}" declares no headers`);
+    for (const header of rule.headers) {
+      if (!/^[A-Za-z0-9-]+$/.test(header.name)) {
+        problems.push(`_headers line ${header.line}: invalid header name "${header.name}"`);
+      }
+    }
+  }
+  const global = headersFor(rules, "/");
+  for (const name of ["x-content-type-options", "referrer-policy", "permissions-policy", "x-frame-options"]) {
+    if (!global.some((header) => header.name.toLowerCase() === name)) {
+      problems.push(`_headers: "/*" is missing the ${name} header`);
+    }
+  }
+  if (!global.some((header) => header.name.toLowerCase() === "content-security-policy")) {
+    warnings.push("_headers has no Content-Security-Policy; add one once the Supabase origin is known.");
+  }
+  const cacheControl = headersFor(rules, "/assets/main.js")
+    .find((header) => header.name.toLowerCase() === "cache-control");
+  if (!cacheControl || !/immutable/.test(cacheControl.value)
+      || !/max-age=(3[0-9]{7}|[4-9][0-9]{7})\b/.test(cacheControl.value)) {
+    problems.push('_headers: "/assets/*" must set Cache-Control: public, max-age=31536000, immutable');
+  }
+}
+
+/* -------------------------- artifact hygiene ---------------------------- */
+
+for (const file of files) {
+  const rel = relative(outDir, file).replaceAll("\\", "/");
+  if (/(^|\/)(\.env(\..*)?|\.git|node_modules)(\/|$)/.test(rel)) {
+    problems.push(`${rel} must never be uploaded`);
+  } else if (/(^|\/)\./.test(rel)) {
+    problems.push(`${rel} is a hidden file; remove it from web-dist/`);
+  }
+  if (/\.map$/i.test(rel)) warnings.push(`${rel} is a source map; unnecessary in production`);
+  if (/\.(zip|log|bak|orig|tmp)$/i.test(rel)) warnings.push(`${rel} looks like a working file, not a site asset`);
+}
+
 console.log("Menu Leve deployment preflight");
 console.log(`  output:        ${outDir}`);
 console.log(`  files:         ${files.length} / ${MAX_FILES}`);
 console.log(`  total size:    ${(total / 1024 / 1024).toFixed(2)} MiB`);
 console.log(`  largest file:  ${largest.path} (${(largest.size / 1024).toFixed(1)} KiB)`);
+console.log(`  built:         ${buildAgeMinutes} min ago (newest source: ${newestSource.path})`);
+console.log(`  headers:       ${rules.length} rule block(s)`);
 console.log(`  supabase:      ${supabaseConfigured ? "configured at build time" : "not configured (local draft mode)"}`);
 for (const warning of warnings) console.log(`  WARN ${warning}`);
 for (const problem of problems) console.log(`  FAIL ${problem}`);

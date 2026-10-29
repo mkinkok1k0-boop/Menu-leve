@@ -21,8 +21,10 @@ Open the local URL printed by Vite. Leave the Supabase values blank to try the l
 ```powershell
 npm test                 # menu-domain unit tests + PostgreSQL-emulation/RLS tests
 npm run build            # creates web-dist/; does not overwrite release ZIPs
-npm run preflight        # deployment gate: asset links, secrets, host limits
-npm run test:browser     # headless Chrome functional/mobile/console checks
+npm run preflight        # deployment gate: asset links, secrets, stale build, _headers
+npm run verify:deploy    # 28 HTTP checks on web-dist/, prints its SHA-256
+npm run test:dist        # browser suite against web-dist/ (deploy-faithful)
+npm run test:browser     # headless Chrome against the Vite dev server
 npm run test:all
 ```
 
@@ -32,7 +34,10 @@ the actual migration and exercise policies/functions. They are not a deployment 
 and do not test a real OAuth/email/provider transaction. Browser tests run headless Chrome
 and refresh the genuine screenshots in `previews/`.
 
-To check the built deployment rather than Vite's development server, run `npm run preview -- --port 4173` after building, then in a second terminal run `MENU_LEVE_TEST_URL=http://127.0.0.1:4173 npm run test:browser`. The test runner uses its own local headless Chrome and also checks the built example-menu page.
+`npm run serve:dist` serves `web-dist/` the way Pages does (no SPA fallback, no directory
+listing, `_headers` applied) if you want to click through the artifact yourself at
+http://127.0.0.1:4180. `npm run verify:deploy -- https://<site>` runs the same HTTP checks
+against a real deployment.
 
 ## Configure Supabase cloud accounts
 
@@ -92,7 +97,7 @@ Vodacom's official M-Pesa pages list business collections, disbursements, paymen
 
 ## Deployment, costs and backups
 
-`npm run build` creates the static website in `web-dist/`; `npm run preflight` checks that folder for broken asset links, development URLs, leaked secrets and host limits. Cloudflare Pages (free) is the selected host because static asset requests are free and unlimited there, while Vercel's free Hobby plan is restricted to non-commercial use. Nothing has been deployed or published yet; `DEPLOYMENT.md` contains the verified comparison, the exact publish commands, the post-deploy checklist and rollback steps. The app's browser bundle is static and lightweight; the Supabase project is the ongoing cloud database/auth dependency.
+`npm run build` creates the static website in `web-dist/`; `npm run preflight` checks that folder for broken asset links, development URLs, leaked secrets, a stale build and `_headers` mistakes, and `npm run verify:deploy` exercises it over HTTP. Cloudflare Pages (free) is the selected host because static asset requests are free and unlimited there, while Vercel's free Hobby plan is restricted to non-commercial use. Nothing has been deployed or published yet; `DEPLOYMENT.md` contains the verified comparison, the exact publish commands (including Cloudflare's current dashboard path and the Direct Upload/Git-integration decision), the post-deploy checklist and rollback steps. The app's browser bundle is static and lightweight; the Supabase project is the ongoing cloud database/auth dependency.
 
 - Supabase Free is listed at $0 with 50,000 monthly active users, 500 MB database, 5 GB egress, 1 GB file storage and a two-active-project limit, but free projects pause after one week of inactivity. This is unsuitable for promising uninterrupted production service.
 - Supabase Pro starts at $25/month and includes $10/month compute credits covering one Micro compute instance under the published pricing description. Usage beyond included quotas, storage/egress, email SMTP, static hosting, domains, transaction fees, currency conversion and taxes may add cost. Prices/quotas can change; check the official pricing page before deployment.

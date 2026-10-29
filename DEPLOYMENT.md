@@ -4,6 +4,12 @@ Status as of 2026-10-28: **deployment prepared and verified locally; nothing is 
 The remaining blocker is an account action only you can perform (Cloudflare login, and a
 Supabase project if you want cloud accounts). No code blocker remains.
 
+Locally verified at the time of writing:
+
+- `npm run preflight` — passes (9 files, 0.29 MiB, `_headers` syntax, build freshness).
+- `npm run verify:deploy` — 28/28 HTTP checks against the exact `web-dist/` artifact.
+- `npm run test:dist` — 7/7 browser tests against that same artifact (not the dev server).
+
 ## What the build actually needs
 
 | Requirement | Reality |
@@ -48,6 +54,12 @@ Sources:
   before selling access.
 - Payments remain disabled in the app (`create-checkout` returns HTTP 503). Hosting does not
   change that, and no real payment may be collected until a provider is verified and approved.
+- **Do not collect card data on this site while it is on the free plan.** Cloudflare's Self-Serve
+  Subscription Agreement §2.2.1(h) forbids you to "process or collect personal or business credit
+  card information on any web property that is receiving Free Services". That is a contractual
+  rule, not a technical limit: even a working Stripe form would breach it. Take payments through
+  a hosted checkout on the payment provider's own domain (or move to a paid Cloudflare plan and
+  get written permission) before enabling anything. Source: https://www.cloudflare.com/terms/
 
 ## Step 1 — Supabase project (needed for sign-in and saved menus)
 
@@ -82,59 +94,107 @@ cd "C:\Users\Administrator\Documents\Projects\first-income-project"
 npm ci
 npm run test          # unit + PGlite database/RLS tests
 npm run build         # writes web-dist/
-npm run preflight     # blocks missing assets, dev URLs, leaked secrets, size limits
+npm run preflight     # blocks missing assets, dev URLs, leaked secrets, stale build, bad _headers
+npm run verify:deploy # 28 HTTP checks against the artifact, prints its SHA-256
+npm run test:dist     # browser suite against the artifact, not the dev server
 ```
 
 `npm run preflight` is the gate before every upload. It verifies every local `src`/`href`,
-CSS asset, the `_headers` file, file count/size limits, and scans for secrets.
+CSS assets, `_headers` syntax and required security/cache rules, artifact hygiene, file
+count/size limits, build freshness, and scans for secrets.
+
+Record the SHA-256 that `verify:deploy` prints. It is the fingerprint of exactly what you are
+about to upload; write it next to the deployment URL in your notes.
 
 ## Step 3 — Publish (choose one)
 
+> **Decide once: Direct Upload or Git integration.** Cloudflare cannot convert a Direct Upload
+> project to Git integration later; you would have to create a second project. Drag-and-drop and
+> Wrangler uploads can be mixed inside one Direct Upload project. Git integration additionally
+> requires a private GitHub repository with the `VITE_*` values stored as build variables.
+> Source: https://developers.cloudflare.com/pages/get-started/direct-upload/
+
 ### A. Dashboard upload (no CLI, lightest for this machine)
 
-1. Sign in at https://dash.cloudflare.com → **Workers & Pages → Create → Pages → Upload assets**.
-2. Project name: `menu-leve` (the free URL becomes `https://menu-leve.pages.dev`).
-3. Drag the **contents** of `web-dist/` (not the folder itself) into the upload area.
-4. Deploy. Copy the `*.pages.dev` URL.
+Only 9 files, so the 1,000-file drag-and-drop limit is irrelevant here.
+
+1. Sign in at https://dash.cloudflare.com.
+2. **Workers & Pages → Create application → Get started → Drag and drop your files**.
+3. Project name: `menu-leve` (the free URL becomes `https://menu-leve.pages.dev`; if the name is
+   taken Cloudflare appends random characters, so check the URL it shows you).
+4. Drag the **contents** of `web-dist/` into the upload area — `index.html`, `menu-preview.html`,
+   `_headers`, `favicon.ico`, and the `assets/` folder. Do not upload the `web-dist` folder itself
+   as a nested folder.
+5. Select **Deploy site**, then open the `*.pages.dev` URL.
+6. Future updates: **Create a new deployment** in the project, or keep using Wrangler (below).
 
 ### B. CLI (repeatable updates)
 
 ```powershell
-npx --yes wrangler@4 login          # opens the browser once
-npm run deploy:cf                   # deploys web-dist/ to project "menu-leve"
+npx --yes wrangler@4 login              # opens the browser once; choose your account
+npx --yes wrangler@4 pages project create menu-leve
+npm run deploy:cf                       # preflight + verify, then deploys web-dist/
 ```
 
-`wrangler.toml` already sets `pages_build_output_dir = "web-dist"`. The first run downloads
-Wrangler; it is not part of the app's dependencies.
+`npm run deploy:cf` refuses to upload if preflight or the HTTP verifier fails. The first
+Wrangler run downloads the CLI; it is not an app dependency. If you skip
+`pages project create`, `wrangler pages deploy` prompts for a project name and creates it.
 
-### C. Git integration (later)
+### C. Git integration (only if you want automatic builds)
 
-Push this repository to a **private** GitHub repository, connect it in Cloudflare Pages with
-build command `npm run build`, output directory `web-dist`, and set `NODE_VERSION=22.12.0`.
-Add the `VITE_*` values as build environment variables. Do not make the repository public.
+Create a **new** Pages project from Git (do not reuse the Direct Upload project). Push this
+repository to a **private** GitHub repository, connect it, set build command `npm run build`,
+output directory `web-dist`, and `NODE_VERSION=22.12.0` (`.nvmrc` pins the same version). Add the
+`VITE_*` values as build environment variables. Do not make the repository public.
 
 ## Step 4 — Verify the live deployment
 
-Replace `<url>` with the deployed origin:
+Run the automated checks first (replace `<url>` with the deployed origin, no trailing slash):
+
+```powershell
+npm run verify:deploy -- https://<url>
+```
+
+This re-runs the same HTTP assertions locally verified above against the real host: page and
+asset status codes, security headers from `_headers`, immutable caching on `/assets/*`, a
+real 404 for unknown paths, and `_headers` not being publicly readable.
+
+Then run the click-through suite against production. PowerShell:
+
+```powershell
+$env:MENU_LEVE_TEST_URL="https://<url>"; npm run test:browser
+```
+
+Command Prompt: `set MENU_LEVE_TEST_URL=https://<url> && npm run test:browser`.
+
+Manual checklist, if you want a second pair of eyes:
 
 - [ ] `https://<url>/` loads with no console errors; hero, plans, and footer render.
 - [ ] `https://<url>/menu-preview.html` opens the example menu and switches EN/PT.
 - [ ] "Try the editor locally" opens the editor, edits a dish, and exports HTML/JSON.
 - [ ] `curl -I https://<url>/assets/main-<hash>.js` returns 200 with
       `cache-control: public, max-age=31536000, immutable` (proves `_headers` applied).
-- [ ] 404 behaviour: `https://<url>/does-not-exist` returns 404, not a directory listing.
+- [ ] `https://<url>/does-not-exist` returns 404, not a directory listing or the app shell.
 - [ ] If Supabase is configured: magic-link/OAuth sign-in returns to the site, one free menu
       can be created, saved, reopened, and exported.
-- [ ] Re-run the browser suite against production:
-      `$env:MENU_LEVE_TEST_URL="https://<url>"; npm run test:browser`
-      (the console/network assertions fail on any 4xx asset or runtime error).
 - [ ] Mobile layout check on the phone: no horizontal scroll at 390 px width.
 
 ## Rollback
 
 Cloudflare Pages keeps every deployment. **Deployments → select the previous build →
 "Rollback to this deployment"**. For a bad env value, fix it, rebuild, and upload again;
-the app has no server state to migrate.
+the app has no server state to migrate. Rolling back does not affect Supabase data, which is
+why the database migration must stay backward compatible with the previous build.
+
+## Actions only you can perform
+
+These are account or legal actions; no local work can substitute for them.
+
+1. **Cloudflare:** sign in, create the `menu-leve` Pages project, and upload `web-dist/`
+   (dashboard) or run `npx wrangler@4 login` then `npm run deploy:cf`.
+2. **Supabase (optional, for accounts/saving):** create the project, run the migration, set the
+   auth redirect URLs, then put the URL + anon key in `.env.local` and rebuild.
+3. **Do not enable payments** while on the free plan; see the card-data clause above.
 
 ## Known gaps after deployment
 
@@ -146,3 +206,7 @@ the app has no server state to migrate.
 - No automated database backups on the free plan; users can export menu JSON themselves.
 - `package.py` (release ZIP packaging) requires Python 3, which is not installed on this
   Windows machine; it is not needed for hosting.
+- No Content-Security-Policy yet: `_headers` has the low-risk headers, but a CSP needs the exact
+  Supabase origin, which is only known after step 1. Add it before advertising the site widely.
+- The dashboard upload path accepts 1,000 files; the artifact has 9. If the app grows past that,
+  switch to Wrangler (20,000 files) rather than creating a second project.
