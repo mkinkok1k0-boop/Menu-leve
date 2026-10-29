@@ -83,6 +83,10 @@ const COPY = {
     oncePlan: "ONE-TIME MENU", perMenu: "per extra menu", oncePlanText: "Buy one additional project. Edit and export it permanently.",
     oneMore: "One permanent menu credit", noRepeat: "No repurchase to edit that menu",
     keepData: "Your project remains yours", paymentsUnavailable: "Purchases not enabled",
+    buyOneTime: "Buy one-time menu", checkoutProcessing: "Opening secure checkout…",
+    checkoutReturn: "Verifying your payment…", checkoutSuccess: "Payment confirmed. Your menu credit is ready.",
+    checkoutPending: "Your payment is awaiting provider confirmation.", checkoutCancelled: "Checkout cancelled. No payment was recorded.",
+    checkoutError: "Could not complete checkout: {message}",
     subscriptionPlan: "MULTI-MENU", monthly: "/ month · proposed",
     subscriptionText: "Create multiple menus while your subscription is active.",
     multipleMenus: "Create multiple projects while active",
@@ -201,7 +205,8 @@ const state = {
   catalog: null,
   localDraft: false,
   saveTimer: null,
-  saved: true
+  saved: true,
+  checkoutProcessing: false
 };
 const elements = Object.fromEntries([
   "auth-config-status", "auth-message", "google-sign-in", "facebook-sign-in",
@@ -217,7 +222,9 @@ const elements = Object.fromEntries([
 const config = {
   url: import.meta.env.VITE_SUPABASE_URL?.trim() || "",
   key: import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || "",
-  subscriptionPrice: Number(import.meta.env.VITE_SUBSCRIPTION_DRAFT_PRICE || "5.99")
+  subscriptionPrice: Number(import.meta.env.VITE_SUBSCRIPTION_DRAFT_PRICE || "5.99"),
+  oneTimeCheckoutEnabled: import.meta.env.VITE_ONE_TIME_CHECKOUT_ENABLED === "true",
+  facebookOAuthEnabled: import.meta.env.VITE_ENABLE_FACEBOOK_OAUTH === "true"
 };
 const supabaseReady = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config.url) &&
   config.key.length > 20 && !config.key.includes("placeholder");
@@ -299,8 +306,12 @@ function showPage(page) {
 function setAuthUi() {
   elements.signOut.hidden = !state.user;
   document.getElementById("google-sign-in").disabled = !state.client;
-  document.getElementById("facebook-sign-in").disabled = !state.client;
+  elements.facebookSignIn.hidden = !config.facebookOAuthEnabled;
+  elements.facebookSignIn.disabled = !state.client || !config.facebookOAuthEnabled;
   elements.emailSignIn.querySelector("button").disabled = !state.client;
+  const oneTimeButton = document.getElementById("buy-one-time-menu");
+  oneTimeButton.disabled = !state.client || !state.user || !config.oneTimeCheckoutEnabled;
+  oneTimeButton.textContent = config.oneTimeCheckoutEnabled ? t("buyOneTime") : t("paymentsUnavailable");
   elements.createMenu.disabled = !canCreateMenu();
   elements.createMenu.title = state.user && !canCreateMenu() ? t("noAccessCreate") : "";
   elements.authConfigStatus.textContent = state.client ? t("authReady") : t("authNeedsConfig");
@@ -344,6 +355,7 @@ async function handleAuthState(session) {
   state.user = session?.user || null;
   setAuthUi();
   if (state.user) {
+    await processCheckoutReturn();
     showPage("dashboard");
     await loadWorkspace();
   } else {
@@ -378,6 +390,60 @@ async function sendMagicLink(event) {
   });
   if (error) setStatus(elements.authMessage, t("emailError", { message: error.message }), true);
   else setStatus(elements.authMessage, t("emailSent"));
+}
+
+async function startCheckout(productType) {
+  if (!state.client || !state.user || !config.oneTimeCheckoutEnabled || productType !== "one_time_menu") return;
+  setStatus(elements.dashboardMessage, t("checkoutProcessing"));
+  const { data, error } = await state.client.functions.invoke("create-checkout", {
+    body: { product_type: productType }
+  });
+  if (error || !data?.checkout_url) {
+    const message = error?.message || data?.error || "Checkout is not available yet.";
+    setStatus(elements.dashboardMessage, t("checkoutError", { message }), true);
+    return;
+  }
+  window.location.assign(data.checkout_url);
+}
+
+async function processCheckoutReturn() {
+  const currentUrl = new URL(window.location.href);
+  const flow = currentUrl.searchParams.get("checkout");
+  if (!flow) return;
+  if (flow === "cancelled") {
+    setStatus(elements.dashboardMessage, t("checkoutCancelled"));
+    currentUrl.searchParams.delete("checkout");
+    currentUrl.searchParams.delete("token");
+    currentUrl.searchParams.delete("PayerID");
+    window.history.replaceState({}, document.title, `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
+    return;
+  }
+  if (flow !== "paypal-return" || !state.user || !state.client || state.checkoutProcessing) return;
+  const orderId = currentUrl.searchParams.get("token");
+  if (!orderId) {
+    setStatus(elements.dashboardMessage, t("checkoutError", { message: "The payment return did not include an order reference." }), true);
+    return;
+  }
+  state.checkoutProcessing = true;
+  setStatus(elements.dashboardMessage, t("checkoutReturn"));
+  try {
+    const { data, error } = await state.client.functions.invoke("capture-checkout", {
+      body: { order_id: orderId }
+    });
+    if (error || data?.status !== "completed") {
+      const message = error?.message || data?.error || "The provider has not confirmed this payment.";
+      setStatus(elements.dashboardMessage, t("checkoutError", { message }), true);
+      return;
+    }
+    currentUrl.searchParams.delete("checkout");
+    currentUrl.searchParams.delete("token");
+    currentUrl.searchParams.delete("PayerID");
+    window.history.replaceState({}, document.title, `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
+    setStatus(elements.dashboardMessage, t("checkoutSuccess"));
+    await loadWorkspace();
+  } finally {
+    state.checkoutProcessing = false;
+  }
 }
 
 function renderSummary() {
@@ -977,6 +1043,7 @@ document.querySelectorAll('[data-page]:not(.nav-button)').forEach((button) =>
 );
 document.getElementById("google-sign-in").addEventListener("click", () => signInProvider("google"));
 document.getElementById("facebook-sign-in").addEventListener("click", () => signInProvider("facebook"));
+document.getElementById("buy-one-time-menu").addEventListener("click", () => startCheckout("one_time_menu"));
 elements.emailSignIn.addEventListener("submit", sendMagicLink);
 elements.signOut.addEventListener("click", async () => {
   const { error } = await state.client.auth.signOut();
@@ -1043,8 +1110,10 @@ window.MENU_LEVE_APP = {
 renderStaticTranslations();
 elements.authConfigStatus.textContent = state.client ? t("authReady") : t("authNeedsConfig");
 document.getElementById("google-sign-in").disabled = !state.client;
-document.getElementById("facebook-sign-in").disabled = !state.client;
+elements.facebookSignIn.hidden = !config.facebookOAuthEnabled;
+elements.facebookSignIn.disabled = !state.client || !config.facebookOAuthEnabled;
 elements.emailSignIn.querySelector("button").disabled = !state.client;
+document.getElementById("buy-one-time-menu").disabled = true;
 document.getElementById("create-menu").disabled = true;
 document.getElementById("subscription-price").textContent =
   `$${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2 }).format(

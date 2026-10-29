@@ -15,7 +15,7 @@
     "test:all": "npm test && npm run build && npm run test:browser",
     "preflight": "node scripts/preflight.mjs",
     "serve:dist": "node scripts/serve-dist.mjs",
-    "verify:deploy": "node scripts/verify-artifact.mjs",
+    "verify:deploy": "node scripts/verify-pages.mjs",
     "test:dist": "node scripts/test-dist.mjs",
     "deploy:cf": "npm run preflight && npm run verify:deploy && npx --yes wrangler@4 pages deploy web-dist --project-name menu-leve"
   },

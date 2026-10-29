@@ -1,8 +1,9 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 
-const migration = await readFile(new URL("../supabase/migrations/202610240001_menu_leve_saas.sql", import.meta.url), "utf8");
+const migration = await readFile(new URL("../supabase/migrations/20261029172618_menu_leve_saas_core.sql", import.meta.url), "utf8");
+const accessMigration = await readFile(new URL("../supabase/migrations/20261029172652_tighten_billing_schema_access.sql", import.meta.url), "utf8");
 const db = new PGlite();
 const userA = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const userB = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
@@ -43,6 +44,7 @@ try {
     $$;
   `);
   await db.exec(migration);
+  await db.exec(accessMigration);
   await db.exec(`insert into auth.users (id) values ('${userA}'), ('${userB}')`);
   console.log("PASS migration applies to PostgreSQL-compatible PGlite");
 
@@ -203,3 +205,4 @@ try {
 } finally {
   await db.close();
 }
+
