@@ -11,3 +11,14 @@ supabase/functions/.env
 supabase/functions/.env.local
 playwright-report/
 test-results/
+
+# Local editors, OS metadata and Cloudflare CLI state
+.DS_Store
+Thumbs.db
+desktop.ini
+.wrangler/
+.dev.vars
+.dev.vars.*
+*.tsbuildinfo
+npm-debug.log*
+

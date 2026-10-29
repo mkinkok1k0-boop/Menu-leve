@@ -2,7 +2,9 @@
 
 Menu Leve is a bilingual menu-making application, not a restaurant ordering or food-payment service. Restaurant owners can edit English and Portuguese menu text, add dish photos, configure MZN/USD display, preview, save private projects when Supabase is configured, and export standalone HTML, print/PDF, or catalogue JSON. The included café and all menu items/prices are fictional.
 
-**Launch status:** the front end, sample editor, PostgreSQL schema, row-level security, and server-side entitlement logic are implemented. Cloudflare Pages (free static hosting) is selected and the deployment configuration is in place, but **nothing has been deployed or published**: no Supabase project, OAuth credentials, production email delivery, domain, merchant account, or payment integration has been configured. Cloud account flows require the setup below; payment buttons are deliberately disabled. Nothing is for sale. See `DEPLOYMENT.md` for the verified hosting decision and the exact publish steps.
+**Launch status:** the front end, sample editor, PostgreSQL schema, row-level security, and server-side entitlement logic are implemented. Cloudflare Pages (free static hosting) via **Git integration from a private GitHub repository** is the selected deployment path, and the build settings and verification workflow are in place, but **nothing has been deployed or published**: no repository, Cloudflare project, Supabase project, OAuth credentials, production email delivery, domain, merchant account, or payment integration has been configured. Cloud account flows require the setup below; payment buttons are deliberately disabled. Nothing is for sale. See `DEPLOYMENT.md` for the exact publish steps and `DEMO-LIMITATIONS.md` for what the current (Supabase-less) build can and cannot do.
+
+**This build is a demo, not a SaaS.** No Supabase URL or anon key is compiled in, so sign-in, saving, accounts, subscriptions and checkout are all inactive; editing works only in memory and reloading the page discards changes. Exports (JSON, standalone HTML, print/PDF) still work. Do not describe the site as production-ready until a Supabase-backed build has been deployed and its auth, persistence and entitlement paths tested end to end.
 
 ## Run and test locally
 
@@ -38,6 +40,21 @@ and refresh the genuine screenshots in `previews/`.
 listing, `_headers` applied) if you want to click through the artifact yourself at
 http://127.0.0.1:4180. `npm run verify:deploy -- https://<site>` runs the same HTTP checks
 against a real deployment.
+
+### Reproducible builds and CI
+
+`.nvmrc` pins Node 22.12.0 and `package.json` declares `engines.node >= 22.12.0`; use
+`npm ci`, not `npm install`, so the lockfile is honoured. A clean checkout of `HEAD`
+(`git archive`, no ignored files, no `.env.local`) followed by `npm ci` and `npm run build`
+produces a byte-identical artifact — SHA-256
+`04211a763149bf36c952e55a2662ff6bdb835ed669f5461fcfd948714cf8f9f5` — because
+`.gitattributes` forces LF endings even when `core.autocrlf=true`. Verified on 2026-10-28
+with a clean `git archive` of this commit.
+
+`.github/workflows/verify.yml` runs the same gates on GitHub-hosted Ubuntu for every push and
+pull request to `main`: `npm ci`, `npm test`, `npm run build`, `npm run preflight`,
+`npm run verify:deploy`, `npm run test:dist`, with Node taken from `.nvmrc`. It is read-only
+(`contents: read`) and does not deploy anything.
 
 ## Configure Supabase cloud accounts
 
@@ -97,7 +114,9 @@ Vodacom's official M-Pesa pages list business collections, disbursements, paymen
 
 ## Deployment, costs and backups
 
-`npm run build` creates the static website in `web-dist/`; `npm run preflight` checks that folder for broken asset links, development URLs, leaked secrets, a stale build and `_headers` mistakes, and `npm run verify:deploy` exercises it over HTTP. Cloudflare Pages (free) is the selected host because static asset requests are free and unlimited there, while Vercel's free Hobby plan is restricted to non-commercial use. Nothing has been deployed or published yet; `DEPLOYMENT.md` contains the verified comparison, the exact publish commands (including Cloudflare's current dashboard path and the Direct Upload/Git-integration decision), the post-deploy checklist and rollback steps. The app's browser bundle is static and lightweight; the Supabase project is the ongoing cloud database/auth dependency.
+`npm run build` creates the static website in `web-dist/`; `npm run preflight` checks that folder for broken asset links, development URLs, leaked secrets, a stale build and `_headers` mistakes, and `npm run verify:deploy` exercises it over HTTP. Cloudflare Pages (free) is the selected host because static asset requests are free and unlimited there, while Vercel's free Hobby plan is restricted to non-commercial use. **Nothing has been deployed or published yet.** `DEPLOYMENT.md` contains the exact Git-integration procedure: create a private GitHub repository, push `main`, import it in Cloudflare Pages, and build with `npm ci && npm run build`, output directory `web-dist`, `NODE_VERSION=22.12.0`, `SKIP_DEPENDENCY_INSTALL=1`. It also lists the post-deploy checklist, rollback and known gaps. A Pages project is either Git-integrated or Direct Upload and cannot be converted later, so choose once. The app's browser bundle is static and lightweight; the Supabase project is the ongoing cloud database/auth dependency.
+
+The repository is not published. Pushing requires your GitHub login, and importing the repository in Cloudflare requires your Cloudflare login and an approval of the first deployment; no credentials are stored on this machine.
 
 - Supabase Free is listed at $0 with 50,000 monthly active users, 500 MB database, 5 GB egress, 1 GB file storage and a two-active-project limit, but free projects pause after one week of inactivity. This is unsuitable for promising uninterrupted production service.
 - Supabase Pro starts at $25/month and includes $10/month compute credits covering one Micro compute instance under the published pricing description. Usage beyond included quotas, storage/egress, email SMTP, static hosting, domains, transaction fees, currency conversion and taxes may add cost. Prices/quotas can change; check the official pricing page before deployment.

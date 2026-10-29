@@ -1,0 +1,13 @@
+# Keep the repository byte-identical across Windows, macOS, Linux and CI.
+# Without this, core.autocrlf=true rewrites text files on checkout, which changes
+# the hashed asset names and makes the Cloudflare build differ from local tests.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.woff binary
+*.woff2 binary
